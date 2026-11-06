@@ -1,0 +1,21 @@
+{
+  "provider": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "api_key_env": "OPENROUTER_API_KEY",
+    "output_mode": "json_schema",
+    "timeout_seconds": 45,
+    "max_output_tokens": 4096
+  },
+  "models": {
+    "fast": "google/gemma-4-31b-it",
+    "frontier": "moonshotai/kimi-k3",
+    "verify": "openai/gpt-6.1-sol"
+  },
+  "thresholds": {
+    "extraction": 0.9,
+    "verification": 0.95
+  },
+  "rules": {
+    "refund_handoff_above_usd": "20.00"
+  }
+}

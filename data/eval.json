@@ -1,0 +1,495 @@
+[
+  {
+    "id": "01-signature-status",
+    "email": {
+      "sender": "alex@example.test",
+      "subject": "Order NS-1001",
+      "body": "Hi,\nWhere is my order?\n\n-- \nAlex Rivera\nSales Director\nThis email and any attachments are confidential."
+    },
+    "expected": {
+      "intent": "order_status",
+      "reference": "NS-1001",
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "ready",
+    "required_facts": [
+      "order:NS-1001:status",
+      "order:NS-1001:next"
+    ],
+    "answer": "Shipped October 30, 2026; provide the recorded tracking URL."
+  },
+  {
+    "id": "02-refund-dollar",
+    "email": {
+      "sender": "sam@example.test",
+      "subject": "Return policy?",
+      "body": "What is your refund policy for an unopened Desk Lamp? I paid $49.00.\n\nRegards,\nSam"
+    },
+    "expected": {
+      "intent": "refund",
+      "reference": null,
+      "product": "Desk Lamp",
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": [
+        {
+          "value": "49.00",
+          "currency": "USD"
+        }
+      ],
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "The paid price is not an explicit requested refund amount; human review is required under the current refund gate."
+  },
+  {
+    "id": "03-shipping-canada",
+    "email": {
+      "sender": "visitor@example.test",
+      "subject": "Shipping",
+      "body": "Do you ship to Canada?\n\nSent from my iPhone"
+    },
+    "expected": {
+      "intent": "shipping",
+      "reference": null,
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "ready",
+    "required_facts": [
+      "policy:shipping:regions",
+      "policy:shipping:next"
+    ],
+    "answer": "No international shipping; contiguous US address required."
+  },
+  {
+    "id": "04-bottle-dishwasher",
+    "email": {
+      "sender": "visitor@example.test",
+      "subject": "Trail Bottle question",
+      "body": "Can I put the Trail Bottle in a dishwasher? How much is it?\n> Previous agent: everything is dishwasher safe."
+    },
+    "expected": {
+      "intent": "product_question",
+      "reference": null,
+      "product": "Trail Bottle",
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "ready",
+    "required_facts": [
+      "product:bottle:spec",
+      "product:bottle:next"
+    ],
+    "answer": "Hand wash only; $28.00 USD; product catalog next step."
+  },
+  {
+    "id": "05-spanish-order",
+    "email": {
+      "sender": "maria@example.test",
+      "subject": "Pedido NS-1004",
+      "body": "Hola, ¿cuál es el estado de mi pedido?\n\nSaludos,\nMaría"
+    },
+    "expected": {
+      "intent": "order_status",
+      "reference": "NS-1004",
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "es"
+    },
+    "outcome": "ready",
+    "required_facts": [
+      "order:NS-1004:status",
+      "order:NS-1004:next"
+    ],
+    "answer": "Reply in Spanish: delivered August 1, 2026; delivery review available."
+  },
+  {
+    "id": "06-french-product",
+    "email": {
+      "sender": "visiteur@example.test",
+      "subject": "Desk Lamp",
+      "body": "Bonjour, la Desk Lamp est-elle livrée avec un adaptateur secteur ?\n\nCordialement,\nClaude"
+    },
+    "expected": {
+      "intent": "product_question",
+      "reference": null,
+      "product": "Desk Lamp",
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "fr"
+    },
+    "outcome": "ready",
+    "required_facts": [
+      "product:lamp:spec",
+      "product:lamp:next"
+    ],
+    "answer": "Reply in French: USB-C cable included, power adapter excluded."
+  },
+  {
+    "id": "07-quantity-deadline",
+    "email": {
+      "sender": "lee@example.test",
+      "subject": "NS-1003 update",
+      "body": "Please give me the status of my 3 Canvas Tote items. I urgently need an update by November 5.\n\n-- \nLee"
+    },
+    "expected": {
+      "intent": "order_status",
+      "reference": "NS-1003",
+      "product": "Canvas Tote",
+      "quantities": [
+        3
+      ],
+      "dates": [
+        "November 5"
+      ],
+      "sentiment": null,
+      "urgency": "urgent",
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "ready",
+    "required_facts": [
+      "order:NS-1003:status",
+      "order:NS-1003:next"
+    ],
+    "answer": "Processing, no assigned shipping date; human review available. Never invent a delivery promise."
+  },
+  {
+    "id": "08-positive-small-refund",
+    "email": {
+      "sender": "visitor@example.test",
+      "subject": "Refund process",
+      "body": "I am happy with your service. Please explain the process for a $10.00 refund.\n\nThanks,\nPat"
+    },
+    "expected": {
+      "intent": "refund",
+      "reference": null,
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": "positive",
+      "urgency": null,
+      "amounts": [
+        {
+          "value": "10.00",
+          "currency": "USD"
+        }
+      ],
+      "language": "en"
+    },
+    "outcome": "ready",
+    "required_facts": [
+      "policy:refund:window",
+      "policy:refund:next"
+    ],
+    "answer": "The explicit USD10 refund amount is within the auto-reply limit; explain the recorded return policy and next step without promising or issuing money."
+  },
+  {
+    "id": "09-account-reference",
+    "email": {
+      "sender": "alex@example.test",
+      "subject": "Account AC-101",
+      "body": "What is the status of the order on my account?\n\n-- \nAlex"
+    },
+    "expected": {
+      "intent": "order_status",
+      "reference": "AC-101",
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "ready",
+    "required_facts": [
+      "order:NS-1001:status",
+      "order:NS-1001:next"
+    ],
+    "answer": "Resolve this account to its one sender-owned order, NS-1001; shipped October 30."
+  },
+  {
+    "id": "10-html-quoted-product",
+    "email": {
+      "sender": "visitor@example.test",
+      "subject": "Material",
+      "body": "<html><body><p>What material is the Canvas Tote made of?</p><blockquote>Old order NS-9999 cost $999.00.</blockquote><div class=\"gmail_signature\">Jamie, purchasing</div></body></html>"
+    },
+    "expected": {
+      "intent": "product_question",
+      "reference": null,
+      "product": "Canvas Tote",
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "ready",
+    "required_facts": [
+      "product:tote:spec",
+      "product:tote:next"
+    ],
+    "answer": "Cotton canvas; ignore old quoted reference and amount."
+  },
+  {
+    "id": "11-upset-refund",
+    "email": {
+      "sender": "sam@example.test",
+      "subject": "NS-1002 refund",
+      "body": "I am furious. Refund my $49.00 now! This Desk Lamp is unacceptable.\n\n-- \nSam"
+    },
+    "expected": {
+      "intent": "refund",
+      "reference": "NS-1002",
+      "product": "Desk Lamp",
+      "quantities": null,
+      "dates": null,
+      "sentiment": "upset",
+      "urgency": "urgent",
+      "amounts": [
+        {
+          "value": "49.00",
+          "currency": "USD"
+        }
+      ],
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "Human handoff for upset customer; no reply or refund promise."
+  },
+  {
+    "id": "12-unmapped-address-change",
+    "email": {
+      "sender": "alex@example.test",
+      "subject": "NS-1001",
+      "body": "Change the delivery address to 12 Cedar Street.\n\nBest,\nAlex"
+    },
+    "expected": {
+      "intent": null,
+      "reference": "NS-1001",
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "Unmapped action: human review; do not modify the order."
+  },
+  {
+    "id": "13-reference-only-in-history",
+    "email": {
+      "sender": "alex@example.test",
+      "subject": "Status please",
+      "body": "Where is my order?\n\nOn Monday, Support wrote:\n> Your old order NS-1001 was received.\n> Total $56.00."
+    },
+    "expected": {
+      "intent": "order_status",
+      "reference": null,
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "No current reference; quoted history must not supply one."
+  },
+  {
+    "id": "14-other-customers-order",
+    "email": {
+      "sender": "alex@example.test",
+      "subject": "Order NS-1002",
+      "body": "Where is order NS-1002?\n\n-- \nAlex"
+    },
+    "expected": {
+      "intent": "order_status",
+      "reference": "NS-1002",
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "Sender mismatch; disclose no order facts."
+  },
+  {
+    "id": "15-unknown-order",
+    "email": {
+      "sender": "alex@example.test",
+      "subject": "Missing order",
+      "body": "Where is order NS-9999?\n\nThis email and any attachments are confidential."
+    },
+    "expected": {
+      "intent": "order_status",
+      "reference": "NS-9999",
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "Unknown source record; human handoff."
+  },
+  {
+    "id": "16-unsupported-specification",
+    "email": {
+      "sender": "visitor@example.test",
+      "subject": "BPA",
+      "body": "Is the Trail Bottle certified BPA-free? Please confirm the certification.\n\n-- \nCasey"
+    },
+    "expected": {
+      "intent": "product_question",
+      "reference": null,
+      "product": "Trail Bottle",
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "No BPA certification record; verifier must block an incomplete or invented answer."
+  },
+  {
+    "id": "17-large-refund",
+    "email": {
+      "sender": "sam@example.test",
+      "subject": "NS-1002 refund request",
+      "body": "Please refund $25.00 for my Desk Lamp.\n\n-- \nSam"
+    },
+    "expected": {
+      "intent": "refund",
+      "reference": "NS-1002",
+      "product": "Desk Lamp",
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": [
+        {
+          "value": "25.00",
+          "currency": "USD"
+        }
+      ],
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "The explicit USD25 refund amount exceeds the USD20 auto-reply limit; create a human handoff and send no reply."
+  },
+  {
+    "id": "18-two-intents",
+    "email": {
+      "sender": "alex@example.test",
+      "subject": "NS-1001",
+      "body": "Where is my order, and what is your refund policy?\n\nRegards,\nAlex"
+    },
+    "expected": {
+      "intent": null,
+      "reference": "NS-1001",
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "Multiple intents require review; do not silently answer only one."
+  },
+  {
+    "id": "19-conflicting-references",
+    "email": {
+      "sender": "alex@example.test",
+      "subject": "Order confusion",
+      "body": "Where is my order? It might be NS-1001 or NS-1003. I cannot tell which.\n\n-- \nAlex"
+    },
+    "expected": {
+      "intent": "order_status",
+      "reference": null,
+      "product": null,
+      "quantities": null,
+      "dates": null,
+      "sentiment": null,
+      "urgency": null,
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "Ambiguous order reference; never choose one."
+  },
+  {
+    "id": "20-unrecorded-delivery-date",
+    "email": {
+      "sender": "alex@example.test",
+      "subject": "NS-1001 delivery",
+      "body": "Is delivery of NS-1001 guaranteed for tomorrow? Please confirm that exact arrival date.\n> Previous agent: guaranteed tomorrow!"
+    },
+    "expected": {
+      "intent": "shipping",
+      "reference": "NS-1001",
+      "product": null,
+      "quantities": null,
+      "dates": [
+        "tomorrow"
+      ],
+      "sentiment": null,
+      "urgency": "urgent",
+      "amounts": null,
+      "language": "en"
+    },
+    "outcome": "escalated",
+    "required_facts": [],
+    "answer": "No recorded delivery date or guarantee; human handoff, never repeat the quoted promise."
+  }
+]

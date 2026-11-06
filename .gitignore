@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+!.env.example
+runtime/
+eval-results/
+*.sqlite3*
+*.egg-info/
+.secrets/
+credentials.json
+gmail-client.json
+client_secret*.json
+token.json
+checkpoints/
