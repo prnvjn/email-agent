@@ -1,0 +1,10 @@
+# Pinned runtime dependencies for the hosted app (Python 3.11+).
+# Install with: pip install -r requirements.txt
+#
+# Postgres driver (psycopg 3). Used once storage moves to Neon Postgres.
+psycopg[binary]==3.3.10
+# Google OAuth for connecting a support inbox.
+google-auth==2.63.7
+google-auth-oauthlib==1.6.0
+# HTTP transport used by google-auth.
+requests==2.34.2

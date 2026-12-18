@@ -1,0 +1,22 @@
+# Render Blueprint for the hosted email agent.
+# Hosting decision (Dec 18, 2026): Render free web service + Neon free Postgres.
+# Secrets are entered in the Render dashboard (sync: false), never committed.
+services:
+  - type: web
+    name: email-agent
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      # Neon pooled connection string (host ends in -pooler).
+      - key: DATABASE_URL
+        sync: false
+      # One shared OpenRouter key owned by Pranav.
+      - key: OPENROUTER_API_KEY
+        sync: false
+      # Shared secret for POST /internal/tick from the scheduled workflow (#19).
+      - key: TICK_SECRET
+        generateValue: true
