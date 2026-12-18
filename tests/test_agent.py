@@ -316,6 +316,25 @@ class AgentTests(unittest.TestCase):
                 self.assertEqual(result["status"], "escalated")
                 self.assertIn("refund_amount_missing" if amounts is None else "refund_amount_uncertain", result["reasons"])
 
+    def test_second_refund_amount_not_next_to_refund_word_requires_review(self):
+        text = "Please refund $15 and $45."
+        details = extraction(intent="refund", reference=None, amounts=[{"value": "15", "currency": "USD"}],
+                             evidence={key: None for key in extraction()["evidence"]})
+        details["evidence"].update(intent=text, amounts="$15", language=text)
+        draft = {"fact_ids": ["policy:refund:window", "policy:refund:next"], "tone": "neutral"}
+        result = self.agent(details, draft, GOOD_VERDICT).process(InboundEmail("alex@example.test", "Refund", text))
+        self.assertEqual(result["status"], "escalated")
+        self.assertEqual(result["reasons"], ["refund_amount_uncertain"])
+
+    def test_single_named_refund_amount_still_replies(self):
+        text = "Please refund $15."
+        details = extraction(intent="refund", reference=None, amounts=[{"value": "15", "currency": "USD"}],
+                             evidence={key: None for key in extraction()["evidence"]})
+        details["evidence"].update(intent=text, amounts="$15", language=text)
+        draft = {"fact_ids": ["policy:refund:window", "policy:refund:next"], "tone": "neutral"}
+        result = self.agent(details, draft, GOOD_VERDICT).process(InboundEmail("alex@example.test", "Refund", text))
+        self.assertEqual(result["status"], "ready")
+
     def test_a_shipping_fee_is_not_treated_as_the_requested_refund_amount(self):
         text = "What is your refund policy for the Desk Lamp? The shipping fee was $5.00."
         details = extraction(intent="refund", reference=None, product="Desk Lamp",
