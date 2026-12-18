@@ -28,9 +28,25 @@ class VisibleEmail(HTMLParser):
             self.parts.append(data)
 
 
+# Markup that real HTML mail carries: closing tags, html/body/br/hr tags, or attributed block tags.
+HTML_MARKUP = re.compile(
+    r"</(?:html|body|p|div|blockquote|span|table|td|tr|li|ul|ol|a|b|i|u|strong|em|font|h[1-6])\s*>"
+    r"|<(?:html|body|br|hr)\b[^>]*>"
+    r"|<(?:div|p|blockquote|span)\b[^>]*(?:style|class|dir|id)=",
+    re.I)
+
+
+def _looks_like_html(body):
+    """A bare tag name typed in plain text (for example "use <div> here") is not HTML.
+
+    Treating it as HTML would let an unclosed <blockquote> swallow the rest of the message.
+    """
+    return bool(HTML_MARKUP.search(body))
+
+
 def clean_body(body):
     """Conservative cleanup. Ambiguous plain-text thread boundaries require review."""
-    if re.search(r"<(?:html|body|p|div|br|blockquote)\b", body, re.I):
+    if _looks_like_html(body):
         html = VisibleEmail()
         html.feed(body)
         body = "".join(html.parts)

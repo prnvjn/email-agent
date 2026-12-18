@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from email_agent import EmailAgent, InboundEmail, Ledger, ModelError, ModelResult, Settings
+from email_agent.parsing import clean_body
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -326,6 +327,40 @@ class AgentTests(unittest.TestCase):
         result = self.agent(details, draft, GOOD_VERDICT).process(InboundEmail("alex@example.test", "Refund", text))
         self.assertEqual(result["status"], "escalated")
         self.assertIn("refund_amount_missing", result["reasons"])
+
+    def test_same_reference_in_different_letter_case_is_not_ambiguous(self):
+        result = self.agent(known_order(), GOOD_DRAFT, GOOD_VERDICT).process(
+            InboundEmail("alex@example.test", "ns-1001", "Where is order NS-1001?"))
+        self.assertEqual(result["status"], "ready")
+        self.assertNotIn("ambiguous_reference", result["reasons"])
+
+    def test_two_different_references_require_review(self):
+        email = InboundEmail("alex@example.test", "Status", "Where is order NS-1001? Also, where is ns-1002?")
+        result = self.agent(known_order()).process(email)
+        self.assertEqual(result["status"], "escalated")
+        self.assertEqual(result["reasons"], ["ambiguous_reference"])
+        self.assertIsNotNone(result["handoff"])
+
+    def test_plain_text_that_mentions_a_tag_keeps_the_whole_request(self):
+        for body in ("My order <blockquote> note. Where is NS-1001? Also please refund",
+                     "Where is <blockquote> NS-1001? Also cancel NS-1002",
+                     "Please check <p> section. Where is NS-1001?"):
+            with self.subTest(body=body):
+                self.assertEqual(clean_body(body), (body, False))
+
+    def test_html_bodies_are_still_converted_and_quoted_html_removed(self):
+        cases = {
+            '<div dir="ltr">Where is order NS-1001?<br></div>': "Where is order NS-1001?",
+            "<p>Where is order NS-1001?</p>": "Where is order NS-1001?",
+            '<div>Where is NS-1001?</div><div class="gmail_signature">Alex</div>': "Where is NS-1001?",
+            '<blockquote type="cite">old quote</blockquote>Where is NS-1001?': "Where is NS-1001?",
+            "<html><body><p>Hola, &iquest;d&oacute;nde est&aacute; NS-1001?</p></body></html>": "Hola, ¿dónde está NS-1001?",
+        }
+        for body, expected in cases.items():
+            with self.subTest(body=body):
+                self.assertEqual(clean_body(body), (expected, False))
+        quoted = '<div>Where is NS-1001?</div><div class="gmail_quote"><div>On Mon wrote:</div><blockquote>refund</blockquote></div>'
+        self.assertEqual(clean_body(quoted), ("Where is NS-1001?", False))
 
 
 if __name__ == "__main__":
