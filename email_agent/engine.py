@@ -48,7 +48,9 @@ class EmailAgent:
                     raise Blocked("customer_upset")
                 if details["ambiguities"]:
                     raise Blocked("ambiguous_request")
-                if len(set(re.findall(r"\bNS-\d+\b", email.subject + "\n" + cleaned, re.I))) > 1:
+                # References are matched case-insensitively elsewhere, so "ns-1001" and "NS-1001" are one reference.
+                references = {ref.upper() for ref in re.findall(r"\bNS-\d+\b", email.subject + "\n" + cleaned, re.I)}
+                if len(references) > 1:
                     raise Blocked("ambiguous_reference")
                 if details["intent"] == "refund":
                     amounts = details["amounts"]
