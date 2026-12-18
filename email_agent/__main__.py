@@ -42,6 +42,8 @@ def main(argv=None):
     service = commands.add_parser("serve", help="Run the hosted web service (health check and authenticated tick)")
     service.add_argument("--host", default="0.0.0.0")
     service.add_argument("--port", type=int, help="Defaults to $PORT, then 10000")
+    db = commands.add_parser("db", help="Postgres migrations (requires DATABASE_URL)")
+    db.add_argument("db_command", choices=("migrate", "status"))
     dashboard = commands.add_parser("dashboard", help="Monitor Gmail continuously with a local dashboard")
     dashboard.add_argument("--directory", type=Path, default=ROOT / "runtime/gmail")
     dashboard.add_argument("--port", type=int, default=8765)
@@ -50,6 +52,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "gmail":
         return run_gmail(args)
+    if args.command == "db":
+        from .db import run as run_db
+        return run_db(args)
     if args.command == "serve":
         from .web import serve as serve_web
         return serve_web(args)

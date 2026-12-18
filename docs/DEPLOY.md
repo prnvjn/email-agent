@@ -50,3 +50,18 @@ docker run --rm -p 10000:10000 -e TICK_SECRET=dev-secret email-agent
 curl http://127.0.0.1:10000/healthz
 curl -X POST -H "X-Tick-Secret: dev-secret" http://127.0.0.1:10000/internal/tick
 ```
+
+## Database migrations (issue #4)
+
+Plain SQL migrations live in `migrations/` and are applied by `email_agent/db.py`:
+
+```sh
+python -m email_agent db status    # applied / pending / changed
+python -m email_agent db migrate   # apply pending migrations
+```
+
+Both read `DATABASE_URL`. Each migration runs once, in its own transaction, and is recorded with a checksum in `schema_migrations`; running `migrate` again does nothing. If an already applied file is edited later, `migrate` stops with an error, so add a new numbered file instead. The first migration, `0001_schema_migrations.sql`, only creates the tracking table.
+
+For migrations, Neon's direct (non-pooled) connection string is recommended; the app itself uses the pooled one. Migrations are not run automatically on deploy yet.
+
+SQLite remains the local store for the CLI demo and tests.
