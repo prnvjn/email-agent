@@ -62,6 +62,12 @@ class EmailAgent:
                         raise Blocked("refund_amount_missing")
                     if len(requested) != 1 or amount not in requested:
                         raise Blocked("refund_amount_uncertain")
+                    # Any other dollar amount in the email (for example "refund $15 and $45") makes the request ambiguous.
+                    named = {Decimal(v.replace(",", ".")) for v in re.findall(
+                        r"\$\s*(\d+(?:[.,]\d{1,2})?)|\bUSD\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*USD\b",
+                        current["subject"] + "\n" + current["body"], re.I) for v in v if v}
+                    if len(named) > 1 or named - {amount}:
+                        raise Blocked("refund_amount_uncertain")
                     limit = Decimal(self.settings.refund_handoff_above_usd)
                     result["policy_decision"] = {"rule": "refund_limit", "amount_usd": format(amount, ".2f"),
                                                  "limit_usd": format(limit, ".2f"), "allowed": amount <= limit}
